@@ -1,44 +1,58 @@
-﻿using LiteraAPI.Data;
-using LiteraAPI.Models;
+﻿using LiteraAPI.Models;
+using LiteraAPI.Models.DTOs;
+using LiteraAPI.Repositories.Interfaces;
 using LiteraAPI.Services.Interfaces;
-using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace LiteraAPI.Services.Implementations
 {
     public class FavoriteService : IFavoriteService
     {
-        private readonly LiteraDbContext _context;
+        private readonly IFavoriteRepository _favoriteRepository;
 
-        public FavoriteService(LiteraDbContext context)
+        public FavoriteService(IFavoriteRepository favoriteRepository)
         {
-            _context = context;
+            _favoriteRepository = favoriteRepository;
         }
 
-        public async Task<List<Favorite>> GetUserFavorites(int userId)
+        public async Task<List<FavoriteDto>> GetFavoritesByUser(string userId)
         {
-            return await _context.Favorites
-                .Include(f => f.Work)
-                .ThenInclude(w => w.Author)
-                .Where(f => f.UserId == userId)
-                .ToListAsync();
+            return await _favoriteRepository.GetFavoritesByUser(userId);
         }
 
-        public async Task<Favorite> AddFavorite(Favorite favorite)
+        public async Task<Favorite?> AddFavorite(string userId, int workId)
         {
-            _context.Favorites.Add(favorite);
-            await _context.SaveChangesAsync();
-            return favorite;
+            try
+            {
+                var existing = await _favoriteRepository.GetFavorite(userId, workId);
+                if (existing != null) return existing;
+
+                var favorite = new Favorite
+                {
+                    UserId = userId,
+                    WorkId = workId,
+                    AddedDate = DateTime.Now
+                };
+
+                return await _favoriteRepository.AddFavorite(favorite);
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
         }
 
-        public async Task<bool> DeleteFavorite(int favoriteId)
+        public async Task<bool> RemoveFavorite(int favoriteId)
         {
-            var favorite = await _context.Favorites.FindAsync(favoriteId);
-            if (favorite == null)
-                return false;
+            return await _favoriteRepository.RemoveFavorite(favoriteId);
+        }
 
-            _context.Favorites.Remove(favorite);
-            await _context.SaveChangesAsync();
-            return true;
+        public async Task<bool> IsFavorite(string userId, int workId)
+        {
+            var favorite = await _favoriteRepository.GetFavorite(userId, workId);
+            return favorite != null;
         }
     }
 }

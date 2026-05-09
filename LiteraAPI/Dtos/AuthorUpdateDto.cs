@@ -2,8 +2,8 @@
 {
     public class AuthorUpdateDto
     {
-        public string Name { get; set; }
-        public string? Biography { get; set; }
+        public int AuthorId { get; set; }
+        public string Name { get; set; } = string.Empty;
         public string? Period { get; set; }
     }
 }

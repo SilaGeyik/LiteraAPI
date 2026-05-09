@@ -1,11 +1,16 @@
-﻿namespace LiteraAPI.Dtos
+﻿using System;
+
+namespace LiteraAPI.Models.DTOs
 {
     public class WorkListDto
     {
         public int WorkId { get; set; }
-        public string WorkName { get; set; }
-        public string AuthorName { get; set; }
-        public string Period { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public int? AuthorId { get; set; }
+        public string? AuthorName { get; set; }
+        public string? Description { get; set; }
+        public int? Year { get; set; }
+        public double? AverageRating { get; set; }
+        public int? RatingCount { get; set; }
     }
 }
-

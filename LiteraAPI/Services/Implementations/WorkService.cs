@@ -1,64 +1,97 @@
-﻿using LiteraAPI.Data;
+﻿using LiteraAPI.Dtos;
 using LiteraAPI.Models;
+using LiteraAPI.Models.DTOs;
+using LiteraAPI.Repositories.Interfaces;
 using LiteraAPI.Services.Interfaces;
-using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
-namespace LiteraAPI.Services
+namespace LiteraAPI.Services.Implementations
 {
     public class WorkService : IWorkService
     {
-        private readonly LiteraDbContext _context;
+        private readonly IWorkRepository _workRepository;
 
-        public WorkService(LiteraDbContext context)
+        public WorkService(IWorkRepository workRepository)
         {
-            _context = context;
-        }
-
-        public async Task<List<Work>> GetAllWorks()
-        {
-            return await _context.Works
-                .Include(w => w.Author)
-                .ToListAsync();
+            _workRepository = workRepository;
         }
 
         public async Task<Work?> GetWorkById(int id)
         {
-            return await _context.Works
-                .Include(w => w.Author)
-                .FirstOrDefaultAsync(w => w.WorkId == id);
+            return await _workRepository.GetWorkById(id);
         }
 
-        public async Task<Work> AddWork(Work work)
+        public async Task<WorkDetailDto?> GetWorkDetailById(int id)  
         {
-            _context.Works.Add(work);
-            await _context.SaveChangesAsync();
-            return work;
+            var work = await _workRepository.GetWorkById(id);
+            if (work == null) return null;
+
+            return new WorkDetailDto
+            {
+                WorkId = work.WorkId,
+                Title = work.Title,
+                AuthorId = work.AuthorId,
+                AuthorName = work.Author?.AuthorName,
+                Description = work.Description,
+                Year = work.Year,
+                AverageRating = work.AverageRating,
+                RatingCount = work.RatingCount
+            };
+        }
+
+        public async Task<List<WorkListDto>> GetAllWorks()
+        {
+            var works = await _workRepository.GetAllWorks();
+            return works.Select(w => new WorkListDto
+            {
+                WorkId = w.WorkId,
+                Title = w.Title,
+                AuthorId = w.AuthorId,
+                AuthorName = w.Author?.AuthorName,
+                Description = w.Description,
+                Year = w.Year,
+                AverageRating = w.AverageRating,
+                RatingCount = w.RatingCount
+            }).ToList();
+        }
+
+        public async Task<List<Work>> GetWorksByAuthor(int authorId)
+        {
+            return await _workRepository.GetWorksByAuthor(authorId);
+        }
+
+        public async Task<Work> AddWork(WorkRequestDto dto)
+        {
+            var work = new Work
+            {
+                Title = dto.WorkName,
+                Description = dto.Description,
+                AuthorId = dto.AuthorId,
+                Year = dto.Year
+            };
+
+            return await _workRepository.AddWork(work);
+        }
+
+        public async Task<Work?> UpdateWork(int id, WorkRequestDto dto)
+        {
+            var existingWork = await _workRepository.GetWorkById(id);
+            if (existingWork == null)
+                return null;
+
+            existingWork.Title = dto.WorkName;
+            existingWork.Description = dto.Description;
+            existingWork.AuthorId = dto.AuthorId;
+            existingWork.Year = dto.Year;
+
+            return await _workRepository.UpdateWork(existingWork);
         }
 
         public async Task<bool> DeleteWork(int id)
         {
-            var work = await _context.Works.FindAsync(id);
-            if (work == null)
-                return false;
-
-            _context.Works.Remove(work);
-            await _context.SaveChangesAsync();
-            return true;
+            return await _workRepository.DeleteWork(id);
         }
-        public async Task<Work?> UpdateWork(int id, Work updatedWork)
-        {
-            var existingWork = await _context.Works.FindAsync(id);
-            if (existingWork == null)
-                return null;
-
-            existingWork.WorkName = updatedWork.WorkName;
-            existingWork.Period = updatedWork.Period;
-            existingWork.Description = updatedWork.Description;
-            existingWork.AuthorId = updatedWork.AuthorId;
-
-            await _context.SaveChangesAsync();
-            return existingWork;
-        }
-
     }
 }

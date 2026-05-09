@@ -1,13 +1,13 @@
-﻿using LiteraAPI.Models;
-using System.Collections.Generic;
+﻿using LiteraAPI.Dtos;
 using System.Threading.Tasks;
 
 namespace LiteraAPI.Services.Interfaces
 {
     public interface IMemberWorkVoteService
     {
-        Task<MemberWorkVote> AddOrUpdateVote(MemberWorkVote vote);
-        Task<List<MemberWorkVote>> GetUserVotes(int userId);
-        Task<double> GetAverageScoreByWork(int workId);
+        Task<WorkVoteResponseDto> AddOrUpdateVote(WorkVoteDto dto);
+        Task<double> GetAverageVote(int workId);
+        Task<WorkVoteResponseDto?> GetUserVote(string userId, int workId);
+        Task<bool> DeleteVote(int voteId);
     }
 }

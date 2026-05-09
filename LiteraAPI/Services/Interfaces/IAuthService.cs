@@ -1,11 +1,11 @@
-﻿using System.Threading.Tasks;
-using LiteraAPI.Dtos;
+﻿using LiteraAPI.Models.DTOs;
 
 namespace LiteraAPI.Services.Interfaces
 {
     public interface IAuthService
     {
+        Task<LoginResponseDto?> Login(LoginRequestDto dto);
         Task<bool> Register(RegisterRequestDto dto);
-        Task<string?> Login(LoginRequestDto dto);
+        Task<bool> DeleteAccount(string userId);
     }
 }

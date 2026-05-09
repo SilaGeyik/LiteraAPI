@@ -1,9 +1,13 @@
-﻿namespace LiteraAPI.Dtos
+﻿using System.Text.Json.Serialization;
+
+namespace LiteraAPI.Models.DTOs
 {
     public class LoginRequestDto
     {
-        public required string Email { get; set; } = string.Empty;
-        public required string Password { get; set; } = string.Empty ;
+        [JsonPropertyName("email")]
+        public string Email { get; set; } = string.Empty;
+
+        [JsonPropertyName("password")]
+        public string Password { get; set; } = string.Empty;
     }
 }
-

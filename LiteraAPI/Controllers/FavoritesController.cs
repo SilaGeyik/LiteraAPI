@@ -1,42 +1,67 @@
-﻿using LiteraAPI.Models;
+﻿using Microsoft.AspNetCore.Mvc;
+using LiteraAPI.Models.DTOs;
 using LiteraAPI.Services.Interfaces;
-using Microsoft.AspNetCore.Mvc;
+using System.Threading.Tasks;
 
 namespace LiteraAPI.Controllers
 {
-
     [ApiController]
     [Route("api/[controller]")]
     public class FavoritesController : ControllerBase
     {
         private readonly IFavoriteService _favoriteService;
+
         public FavoritesController(IFavoriteService favoriteService)
         {
             _favoriteService = favoriteService;
         }
+
         [HttpGet("user/{userId}")]
-        public async Task<IActionResult> GetUserFavorites(int userId)
+        public async Task<IActionResult> GetUserFavorites(string userId)
         {
-            var favorites = await _favoriteService.GetUserFavorites(userId);
-            return Ok(favorites);
+            try
+            {
+                var favorites = await _favoriteService.GetFavoritesByUser(userId);
+                return Ok(favorites);
+            }
+            catch (System.Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
         }
-        [HttpPost]
-        public async Task<IActionResult> AddFavorite(Favorite favorite)
+
+        [HttpPost("add")]
+        public async Task<IActionResult> AddFavorite([FromBody] FavoriteCreateDto dto)
         {
-            var result = await _favoriteService.AddFavorite(favorite);
-            return Ok(result);
+            try
+            {
+                var favorite = await _favoriteService.AddFavorite(dto.UserId, dto.WorkId);
+                if (favorite == null)
+                    return BadRequest(new { error = "Favori eklenemedi" });
+
+                return Ok(new { favoriteId = favorite.FavoriteId });
+            }
+            catch (System.Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
         }
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteFavorite(int id)
+
+        [HttpDelete("{favoriteId}")]
+        public async Task<IActionResult> RemoveFavorite(int favoriteId)
         {
-            var result = await _favoriteService.DeleteFavorite(id);
-            if (!result)
-                return NotFound();
-            return Ok("Favorite deleted succesfully");
-        }
-        
-        
-         
+            try
+            {
+                var result = await _favoriteService.RemoveFavorite(favoriteId);
+                if (!result)
+                    return NotFound(new { error = "Favori bulunamadı" });
+
+                return Ok(new { message = "Favori silindi" });
+            }
+            catch (System.Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
         }
     }
-
+}

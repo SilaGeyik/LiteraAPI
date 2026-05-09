@@ -1,14 +1,19 @@
-﻿using LiteraAPI.Models;
+﻿using LiteraAPI.Dtos;
+using LiteraAPI.Models;
+using LiteraAPI.Models.DTOs;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
-namespace LiteraAPI.Services
+namespace LiteraAPI.Services.Interfaces
 {
     public interface IWorkService
     {
-        Task<List<Work>> GetAllWorks();
         Task<Work?> GetWorkById(int id);
-        Task<Work> AddWork(Work work);
+        Task<WorkDetailDto?> GetWorkDetailById(int id); 
+        Task<List<WorkListDto>> GetAllWorks();
+        Task<List<Work>> GetWorksByAuthor(int authorId);
+        Task<Work> AddWork(WorkRequestDto dto);
+        Task<Work?> UpdateWork(int id, WorkRequestDto dto);
         Task<bool> DeleteWork(int id);
-        Task<Work?> UpdateWork(int id, Work updatedWork);
-
     }
 }

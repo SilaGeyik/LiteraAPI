@@ -1,8 +1,10 @@
-﻿namespace LiteraAPI.Dtos
+﻿namespace LiteraAPI.Models.DTOs
 {
     public class LoginResponseDto
     {
-        public int UserId { get; set; }
-        public string Name { get; set; }
+        public string Token { get; set; } = string.Empty;
+        public string UserId { get; set; } = string.Empty;
+        public string UserName { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
     }
 }

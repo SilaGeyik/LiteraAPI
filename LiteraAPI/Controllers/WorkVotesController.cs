@@ -1,6 +1,7 @@
-﻿using LiteraAPI.Models;
+﻿using Microsoft.AspNetCore.Mvc;
+using LiteraAPI.Dtos;
 using LiteraAPI.Services.Interfaces;
-using Microsoft.AspNetCore.Mvc;
+using System.Threading.Tasks;
 
 namespace LiteraAPI.Controllers
 {
@@ -16,24 +17,37 @@ namespace LiteraAPI.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> AddOrUpdateVote(MemberWorkVote vote)
+        public async Task<IActionResult> AddOrUpdateVote([FromBody] WorkVoteDto dto)
         {
-            var result = await _voteService.AddOrUpdateVote(vote);
-            return Ok(result);
-        }
+            try
+            {
+                if (dto == null)
+                    return BadRequest(new { error = "Geçersiz veri" });
 
-        [HttpGet("user/{userId}")]
-        public async Task<IActionResult> GetUserVotes(int userId)
-        {
-            var votes = await _voteService.GetUserVotes(userId);
-            return Ok(votes);
+                System.Console.WriteLine($"📥 Gelen oy: UserId={dto.UserId}, WorkId={dto.WorkId}, Score={dto.Score}");
+
+                var result = await _voteService.AddOrUpdateVote(dto);
+                return Ok(result);
+            }
+            catch (System.Exception ex)
+            {
+                System.Console.WriteLine($"❌ Hata: {ex.Message}");
+                return BadRequest(new { error = ex.Message });
+            }
         }
 
         [HttpGet("work/{workId}/average")]
-        public async Task<IActionResult> GetAverageScoreByWork(int workId)
+        public async Task<IActionResult> GetAverageVote(int workId)
         {
-            var avg = await _voteService.GetAverageScoreByWork(workId);
-            return Ok(new { WorkId = workId, AverageScore = avg });
+            var average = await _voteService.GetAverageVote(workId);
+            return Ok(new { average });
+        }
+
+        [HttpGet("user/{userId}/work/{workId}")]
+        public async Task<IActionResult> GetUserVote(string userId, int workId)
+        {
+            var vote = await _voteService.GetUserVote(userId, workId);
+            return Ok(vote);
         }
     }
 }
